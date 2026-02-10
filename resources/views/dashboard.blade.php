@@ -179,10 +179,20 @@
 										</span>
 									@endif
                                 @else
-                                    <form action="{{ route('attendance.checkin') }}" method="POST">
+                                    <form action="{{ route('attendance.checkin') }}" method="POST" id="formCheckIn">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-success mt-2">Check In</button>
+                                        <input type="hidden" name="latitude" id="latitude">
+                                        <input type="hidden" name="longitude" id="longitude">
+                                        <input type="hidden" name="accuracy" id="accuracy">
+                                        
+                                        <button type="button" class="btn btn-sm btn-success mt-2" onclick="getLocation(this)">
+                                            <span class="indicator-label">Check In</span>
+                                            <span class="indicator-progress">
+                                                Please wait... <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                                            </span>
+                                        </button>
                                     </form>
+                                    <div id="locationStatus" class="text-gray-500 fs-9 mt-1"></div>
                                 @endif
 							</div>
 						</div>
@@ -576,7 +586,7 @@
                                                     <option value="completed" {{ $task->status == 'completed' ? 'selected' : '' }}>Completed</option>
                                                     <option value="cancelled" {{ $task->status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                                                 </select>
-                                                <div class="loading-indicator position-absolute top-50 start-50 translate-middle d-none" id="loading-{{ $task->id }}">
+                                                <div class="loading-indicator position-absolute top-50 start-50 translate-middle d-none" id="loading-{{ $tasks->id ?? $task->id }}">
                                                     <div class="spinner-border text-primary w-20px h-20px" role="status">
                                                         <span class="visually-hidden">Loading...</span>
                                                     </div>
@@ -643,4 +653,63 @@
 			transition: all 0.2s ease-in-out;
 		}
 	</style>
+@endpush
+
+@push('scripts')
+<script>
+    function getLocation(button) {
+        if (navigator.geolocation) {
+            // Disable button
+            button.setAttribute('data-kt-indicator', 'on');
+            button.disabled = true;
+            document.getElementById("locationStatus").innerHTML = "Mencari lokasi akurat...";
+
+            // Use high accuracy options
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0 // Force immediate fresh location, no cache
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    document.getElementById("latitude").value = position.coords.latitude;
+                    document.getElementById("longitude").value = position.coords.longitude;
+                    
+                    // Capture accuracy if available
+                    if (position.coords.accuracy) {
+                        document.getElementById("accuracy").value = position.coords.accuracy;
+                    }
+
+                    document.getElementById("formCheckIn").submit();
+                },
+                function(error) {
+                    button.removeAttribute('data-kt-indicator');
+                    button.disabled = false;
+                    let msg = "";
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            msg = "Izin lokasi ditolak. Harap izinkan akses lokasi untuk melakukan absensi.";
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            msg = "Informasi lokasi tidak tersedia. Pastikan GPS aktif.";
+                            break;
+                        case error.TIMEOUT:
+                            msg = "Waktu permintaan lokasi habis. Coba lagi.";
+                            break;
+                        case error.UNKNOWN_ERROR:
+                            msg = "Terjadi kesalahan yang tidak diketahui.";
+                            break;
+                    }
+                    document.getElementById("locationStatus").innerHTML = "<span class='text-danger'>" + msg + "</span>";
+                    // Only alert if it's a critical error, textual display is better UX
+                    if (error.code == error.PERMISSION_DENIED) alert(msg);
+                },
+                options
+            );
+        } else { 
+            alert("Browser ini tidak mendukung Geolocation.");
+        }
+    }
+</script>
 @endpush

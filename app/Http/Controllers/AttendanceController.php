@@ -38,8 +38,55 @@ class AttendanceController extends Controller
             return back()->with('error', 'Anda sudah melakukan Check-in hari ini!');
         }
 
+        // Location Validation
+        $setting = \App\Models\AttendanceSetting::first();
+        if ($setting) {
+            $request->validate([
+                'latitude' => 'required',
+                'longitude' => 'required',
+                'accuracy' => 'nullable|numeric',
+            ]);
+
+            // 1. Accuracy Check (Anti-Spoofing Layer 1)
+            // Real GPS on mobile usually has accuracy 10-50m.
+            // If accuracy is > 200m, we reject it because the location is too uncertain (could be from a cell tower km away).
+            if ($request->has('accuracy') && $request->accuracy > 200) {
+                return back()->with('error', 'Akurasi GPS terlalu rendah (' . round($request->accuracy) . 'm). Pastikan GPS aktif dan berada di area terbuka.');
+            }
+
+            $lat1 = (float) $request->latitude;
+            $lon1 = (float) $request->longitude;
+            $lat2 = (float) $setting->latitude;
+            $lon2 = (float) $setting->longitude;
+
+            // Check if coordinates are identical to avoid NaN in acos
+            if ($lat1 == $lat2 && $lon1 == $lon2) {
+                $meters = 0;
+            } else {
+                $theta = $lon1 - $lon2;
+                $dist = sin(deg2rad($lat1)) * sin(deg2rad($lat2)) + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * cos(deg2rad($theta));
+                // Clamp value to -1.0 to 1.0 to handle float precision errors
+                $dist = max(-1, min(1, $dist));
+                $dist = acos($dist);
+                $dist = rad2deg($dist);
+                $miles = $dist * 60 * 1.1515;
+                $meters = $miles * 1609.344;
+            }
+
+            if ($meters > $setting->radius) {
+                return back()->with('error', 'Gagal Check-in: Anda berada di luar radius kantor (' . number_format($meters, 0) . 'm). Max: ' . $setting->radius . 'm');
+            }
+        }
+
         $currentTime = now()->toTimeString();
-        $status = $currentTime > '09:00:00' ? 'late' : 'present';
+        $status = 'present';
+
+        // Determine status based on settings or default 09:00
+        $lateThreshold = $setting && $setting->late_start_time ? $setting->late_start_time : '09:00:00';
+
+        if ($currentTime > $lateThreshold) {
+            $status = 'late';
+        }
 
         Attendance::create([
             'user_id' => Auth::id(),
@@ -156,11 +203,11 @@ class AttendanceController extends Controller
         $hasFullAccess = $user->hasPermission('GET') && $user->hasPermission('POST') && $user->hasPermission('PUT') && $user->hasPermission('DELETE');
 
         if ($hasFullAccess) {
-             $attendance = Attendance::findOrFail($id);
+            $attendance = Attendance::findOrFail($id);
         } else {
-             $attendance = Attendance::where('user_id', $user->id)->findOrFail($id);
+            $attendance = Attendance::where('user_id', $user->id)->findOrFail($id);
         }
-        
+
         $attendance->check_in = $request->check_in;
         $attendance->check_out = $request->check_out;
         $attendance->save();
@@ -178,9 +225,9 @@ class AttendanceController extends Controller
         $hasFullAccess = $user->hasPermission('GET') && $user->hasPermission('POST') && $user->hasPermission('PUT') && $user->hasPermission('DELETE');
 
         if ($hasFullAccess) {
-             $attendance = Attendance::findOrFail($id);
+            $attendance = Attendance::findOrFail($id);
         } else {
-             $attendance = Attendance::where('user_id', $user->id)->findOrFail($id);
+            $attendance = Attendance::where('user_id', $user->id)->findOrFail($id);
         }
 
         $attendance->delete();

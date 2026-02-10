@@ -8,16 +8,18 @@ use App\Http\Controllers\Admin\PositionCategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $bestEmployees = \App\Models\User::whereHas('roles', function($q) {
-            $q->where('name', '!=', 'admin');
-        })
+    $bestEmployees = \App\Models\User::whereHas('roles', function ($q) {
+        $q->where('name', '!=', 'admin');
+    })
         ->with('position') // Eager load position for display
-        ->withCount(['tasks as completed_ontime_count' => function ($query) {
-             $query->where('status', 'completed')
-                   ->whereMonth('updated_at', now()->month)
-                   ->whereYear('updated_at', now()->year)
-                   ->whereRaw('DATE(updated_at) <= due_date');
-        }])
+        ->withCount([
+            'tasks as completed_ontime_count' => function ($query) {
+                $query->where('status', 'completed')
+                    ->whereMonth('updated_at', now()->month)
+                    ->whereYear('updated_at', now()->year)
+                    ->whereRaw('DATE(updated_at) <= due_date');
+            }
+        ])
         ->orderByDesc('completed_ontime_count')
         ->take(3)
         ->get();
@@ -61,7 +63,7 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
         Route::get('/security', [App\Http\Controllers\User\ProfileController::class, 'security'])->name('security');
         Route::get('/task', [App\Http\Controllers\User\ProfileController::class, 'task'])->name('task');
     });
-    
+
     // Notifications
     Route::post('/notifications/mark-read', [App\Http\Controllers\User\NotificationController::class, 'markAsRead'])->name('notifications.markAsRead');
     Route::get('/notifications/{id}/read', [App\Http\Controllers\User\NotificationController::class, 'read'])->name('notifications.read');
@@ -75,7 +77,7 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
         Route::post('/update/status/{id}', [App\Http\Controllers\User\ProjectController::class, 'updateStatus'])->name('update-status');
         Route::get('/{id}', [App\Http\Controllers\User\ProjectController::class, 'destroy'])->name('destroy');
     });
-    
+
     // Task
     Route::prefix('tasks')->name('tasks.')->group(function () {
         Route::get('/{id}', [App\Http\Controllers\User\TaskController::class, 'index'])->name('index');
@@ -91,7 +93,7 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
         Route::get('/', [App\Http\Controllers\User\InventoryController::class, 'index'])->name('index');
         Route::post('/service', [App\Http\Controllers\User\InventoryController::class, 'storeServiceRequest'])->name('service.store');
         Route::post('/service/{id}/complete', [App\Http\Controllers\User\InventoryController::class, 'completeService'])->name('service.complete');
-        
+
         // Privileged Management Routes
         Route::post('/item', [App\Http\Controllers\User\InventoryController::class, 'storeItem'])->name('items.store');
         Route::post('/item/{id}', [App\Http\Controllers\User\InventoryController::class, 'updateItem'])->name('items.update');
@@ -104,7 +106,7 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
     Route::post('/attendance/store', [App\Http\Controllers\AttendanceController::class, 'storeManual'])->name('attendance.storeManual');
     Route::put('/attendance/{id}', [App\Http\Controllers\AttendanceController::class, 'updateRecord'])->name('attendance.update');
     Route::delete('/attendance/{id}', [App\Http\Controllers\AttendanceController::class, 'destroy'])->name('attendance.destroy');
-    
+
     // Overtime
     Route::prefix('overtime')->name('overtime.')->group(function () {
         Route::get('/', [App\Http\Controllers\User\OvertimeController::class, 'index'])->name('index');
@@ -116,7 +118,7 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
 // Admin Routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    
+
     // Menu
     Route::prefix('menu')->name('menu.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\MenuController::class, 'index'])->name('index');
@@ -124,7 +126,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/{id}', [App\Http\Controllers\Admin\MenuController::class, 'update'])->name('update');
         Route::get('/{id}', [App\Http\Controllers\Admin\MenuController::class, 'destroy'])->name('destroy');
     });
-    
+
     // Permission
     Route::prefix('permission')->name('permission.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\PermissionController::class, 'index'])->name('index');
@@ -156,7 +158,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/allowance/update/{id}', [App\Http\Controllers\Admin\UserController::class, 'updateAllowance'])->name('allowance.update');
         Route::get('/allowance/destroy/{id}', [App\Http\Controllers\Admin\UserController::class, 'destroyAllowance'])->name('allowance.destroy');
     });
-    
+
     // Position Category
     Route::prefix('position-category')->name('position.category.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\PositionCategoryController::class, 'index'])->name('index');
@@ -164,7 +166,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/{id}', [App\Http\Controllers\Admin\PositionCategoryController::class, 'update'])->name('update');
         Route::get('/{id}', [App\Http\Controllers\Admin\PositionCategoryController::class, 'destroy'])->name('destroy');
     });
-    
+
     // Position
     Route::prefix('position')->name('position.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\PositionController::class, 'index'])->name('index');
@@ -189,6 +191,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/{id}', [App\Http\Controllers\Admin\EmployeeTypeController::class, 'destroy'])->name('destroy');
     });
 
+    // Attendance Settings
+    Route::get('/attendance-settings', [App\Http\Controllers\Admin\AttendanceSettingController::class, 'index'])->name('attendance.settings.index');
+    Route::post('/attendance-settings', [App\Http\Controllers\Admin\AttendanceSettingController::class, 'update'])->name('attendance.settings.update');
+
     // Project
     Route::prefix('projects')->name('projects.')->group(function () {
         Route::get('/', [App\Http\Controllers\ProjectController::class, 'index'])->name('index');
@@ -199,7 +205,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/update/{id}', [App\Http\Controllers\ProjectController::class, 'update'])->name('update');
         Route::get('/destroy/{id}', [App\Http\Controllers\ProjectController::class, 'destroy'])->name('destroy');
     });
-    
+
     // Task
     Route::prefix('tasks')->name('tasks.')->group(function () {
         Route::get('/', [App\Http\Controllers\TaskController::class, 'index'])->name('index');
@@ -226,24 +232,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/items', [App\Http\Controllers\Admin\InventoryItemController::class, 'store'])->name('items.store');
         Route::post('/items/{id}', [App\Http\Controllers\Admin\InventoryItemController::class, 'update'])->name('items.update');
         Route::get('/items/{id}', [App\Http\Controllers\Admin\InventoryItemController::class, 'destroy'])->name('items.destroy');
-        
+
         // Services
         Route::get('/services', [App\Http\Controllers\Admin\InventoryServiceController::class, 'index'])->name('services.index');
         Route::post('/services/{id}', [App\Http\Controllers\Admin\InventoryServiceController::class, 'update'])->name('services.update');
     });
-    
+
     // Role Management
     Route::get('/roles', [AdminController::class, 'roles'])->name('roles.index');
-    
+
     // Content Management (placeholder routes)
     Route::get('/posts', function () {
         return view('admin.posts.index');
     })->name('posts.index');
-    
+
     Route::get('/categories', function () {
         return view('admin.categories.index');
     })->name('categories.index');
-    
+
     // Settings & Reports
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
@@ -251,7 +257,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Attendance
     Route::get('/attendance', [App\Http\Controllers\Admin\AttendanceController::class, 'index'])->name('attendance.index');
     Route::post('/attendance', [App\Http\Controllers\Admin\AttendanceController::class, 'store'])->name('attendance.store');
-    
+
     Route::put('/attendance/{id}', [App\Http\Controllers\Admin\AttendanceController::class, 'update'])->name('attendance.update');
     Route::delete('/attendance/{id}', [App\Http\Controllers\Admin\AttendanceController::class, 'destroy'])->name('attendance.destroy');
 
@@ -264,4 +270,4 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     });
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

@@ -71,9 +71,14 @@ class User extends Authenticatable
         return false;
     }
 
-    public function allowances(): BelongsToMany
+    public function userAllowances()
     {
-        return $this->belongsToMany(UserAllowance::class);
+        return $this->hasMany(UserAllowance::class);
+    }
+
+    public function payrolls()
+    {
+        return $this->hasMany(Payroll::class);
     }
 
     public function employeeType()
@@ -112,6 +117,19 @@ class User extends Authenticatable
 
         return \App\Models\Permission::where('position_id', $this->position->category_id)
             ->where('name', $name)
+            ->exists();
+    }
+
+    public function canAccessMenu($menuName)
+    {
+        if (!$this->position || !$this->position->category) {
+            return false;
+        }
+
+        return \App\Models\Permission::where('position_id', $this->position->category_id)
+            ->whereHas('menu', function ($q) use ($menuName) {
+                $q->where('name', $menuName);
+            })
             ->exists();
     }
 }

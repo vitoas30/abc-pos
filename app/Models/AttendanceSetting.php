@@ -14,5 +14,7 @@ class AttendanceSetting extends Model
         'penalty_per_hour',
         'penalty_cutoff_type',
         'penalty_cutoff_value',
+        'overtime_rate_per_hour',
+        'overtime_min_duration',
     ];
 }

@@ -7,6 +7,17 @@ use Illuminate\Http\Request;
 
 class AttendanceSettingController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            $user = auth()->user();
+            if ($user->hasRole('admin') || $user->canAccessMenu('Attendance Setting')) {
+                return $next($request);
+            }
+            abort(403, 'Unauthorized access.');
+        });
+    }
+
     public function index()
     {
         $setting = \App\Models\AttendanceSetting::first();
@@ -32,7 +43,9 @@ class AttendanceSettingController extends Controller
             'radius' => 'required|integer',
             'late_start_time' => 'required',
             'penalty_per_hour' => 'required|numeric',
-            'penalty_cutoff_value' => 'required'
+            'penalty_cutoff_value' => 'required',
+            'overtime_rate_per_hour' => 'nullable|numeric',
+            'overtime_min_duration' => 'nullable'
         ]);
 
         $setting = \App\Models\AttendanceSetting::first();

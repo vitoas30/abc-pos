@@ -22,7 +22,8 @@
             <div class="fv-row mb-3" data-kt-password-meter="true">
                 <div class="position-relative mb-3">
                     <input type="password" name="password" placeholder="Password" autocomplete="off"
-                        class="form-control bg-transparent @error('password') is-invalid @enderror" style="background-position: right 40px center; padding-right: 4.5rem;" required>
+                        class="form-control bg-transparent @error('password') is-invalid @enderror"
+                        style="background-position: right 40px center; padding-right: 4.5rem;" required>
                     <span class="btn btn-sm btn-icon position-absolute translate-middle top-50 end-0 me-n2"
                         data-kt-password-meter-control="visibility">
                         <i class="fas fa-eye-slash"></i>
@@ -50,9 +51,9 @@
                 </button>
             </div>
 
-            <div class="text-gray-500 text-center fw-semibold fs-6">Not a Member yet?
-                <a href="{{ route('register') }}" class="link-primary">Sign up</a>
-            </div>
+            <!-- <div class="text-gray-500 text-center fw-semibold fs-6">Not a Member yet?
+                    <a href="{{ route('register') }}" class="link-primary">Sign up</a>
+                </div> -->    
         </form>
     </div>
 

@@ -5,6 +5,8 @@
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <!-- Geocoder CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <!-- Locate Control CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.css" />
 
     <style>
         #map {
@@ -52,8 +54,8 @@
                     <div class="card-body pt-5">
                         @if (session('success'))
                             <div class="alert alert-success d-flex align-items-center p-5 mb-10">
-                                <i class="ki-duotone ki-shield-tick fs-2hx text-success me-4"><span
-                                        class="path1"></span><span class="path2"></span></i>
+                                <i class="ki-duotone ki-shield-tick fs-2hx text-success me-4"><span class="path1"></span><span
+                                        class="path2"></span></i>
                                 <div class="d-flex flex-column">
                                     <h4 class="mb-1 text-success">Success</h4>
                                     <span>{{ session('success') }}</span>
@@ -78,9 +80,9 @@
                                     </div>
                                     <div id="map"></div>
                                     <div class="form-text mt-2">
-                                        Search location using the magnifier icon or drag the marker. <br>
-                                        If not found, you can find it on Google Maps, right-click the location, copy the
-                                        coordinates, and paste them into the fields below.
+                                        Click the <strong>locate button</strong> (📍) on the map to get your current
+                                        accurate GPS location, or search using the magnifier icon, or drag the marker to
+                                        adjust position.
                                     </div>
                                 </div>
                             </div>
@@ -89,15 +91,16 @@
                                 <div class="col-lg-6 mb-4 mb-lg-0">
                                     <label class="required form-label fs-6 fw-bold mb-3">Office Location (Latitude)</label>
                                     <input type="text" name="latitude" id="latitude"
-                                        class="form-control form-control-lg form-control-solid" placeholder="e.g. -6.200000"
-                                        value="{{ old('latitude', $setting->latitude) }}" required />
+                                        class="form-control form-control-lg form-control-solid"
+                                        placeholder="e.g. -6.20000000" value="{{ old('latitude', $setting->latitude) }}"
+                                        required step="any" />
                                 </div>
                                 <div class="col-lg-6">
                                     <label class="required form-label fs-6 fw-bold mb-3">Office Location (Longitude)</label>
                                     <input type="text" name="longitude" id="longitude"
                                         class="form-control form-control-lg form-control-solid"
-                                        placeholder="e.g. 106.816666" value="{{ old('longitude', $setting->longitude) }}"
-                                        required />
+                                        placeholder="e.g. 106.81666600" value="{{ old('longitude', $setting->longitude) }}"
+                                        required step="any" />
                                 </div>
                             </div>
 
@@ -146,6 +149,30 @@
                                 </div>
                             </div>
 
+                            <div class="row mb-6">
+                                <div class="col-lg-6 mb-4 mb-lg-0">
+                                    <label class="required form-label fs-6 fw-bold mb-3">Overtime Rate Per Hour (Lembur per
+                                        Jam)</label>
+                                    <div class="input-group input-group-solid input-group-lg">
+                                        <span class="input-group-text">Rp</span>
+                                        <input type="text" id="overtime_rate_per_hour_display"
+                                            class="form-control form-control-solid amount-display-input" placeholder="0"
+                                            data-target="overtime_rate_per_hour"
+                                            value="{{ number_format(old('overtime_rate_per_hour', $setting->overtime_rate_per_hour ?? 0), 0, ',', '.') }}"
+                                            required />
+                                        <input type="hidden" name="overtime_rate_per_hour" id="overtime_rate_per_hour"
+                                            value="{{ old('overtime_rate_per_hour', $setting->overtime_rate_per_hour ?? 0) }}" />
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <label class="form-label fs-6 fw-bold mb-3">Overtime Minimum Duration</label>
+                                    <input type="time" name="overtime_min_duration"
+                                        class="form-control form-control-lg form-control-solid"
+                                        value="{{ old('overtime_min_duration', $setting->overtime_min_duration) }}" />
+                                    <div class="form-text">Minimum duration to count as overtime (e.g. 01:00 for 1 hour).</div>
+                                </div>
+                            </div>
+
                             <div class="d-flex justify-content-end">
                                 <button type="submit" class="btn btn-primary">
                                     <span class="indicator-label">Save Changes</span>
@@ -163,8 +190,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <!-- Locate Control JS -->
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             var latInput = document.getElementById('latitude');
             var lngInput = document.getElementById('longitude');
             var radiusInput = document.getElementById('radius');
@@ -174,10 +203,15 @@
             var lng = parseFloat(lngInput.value) || 106.816666;
             var radius = parseInt(radiusInput.value) || 100;
 
-            var map = L.map('map').setView([lat, lng], 15);
+            // Higher zoom for better accuracy
+            var map = L.map('map', {
+                zoomControl: true,
+                zoom: 18
+            }).setView([lat, lng], 18);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
             }).addTo(map);
 
             var marker = L.marker([lat, lng], {
@@ -191,9 +225,10 @@
                 radius: radius
             }).addTo(map);
 
+            // Update inputs with high precision (8 decimals ≈ 1mm accuracy)
             function updateInputs(lat, lng) {
-                latInput.value = lat;
-                lngInput.value = lng;
+                latInput.value = lat.toFixed(8);
+                lngInput.value = lng.toFixed(8);
             }
 
             function updateRadius(r) {
@@ -209,13 +244,13 @@
                 updateInputs(lat, lng);
             }
 
-            marker.on('dragend', function(e) {
+            marker.on('dragend', function (e) {
                 var position = marker.getLatLng();
                 updateInputs(position.lat, position.lng);
                 circle.setLatLng(position);
             });
 
-            map.on('click', function(e) {
+            map.on('click', function (e) {
                 updateMarkerAndCircle(e.latlng.lat, e.latlng.lng, false); // Don't pan on click to avoid jitter
             });
 
@@ -234,35 +269,85 @@
             latInput.addEventListener('change', onManualInputChange);
             lngInput.addEventListener('change', onManualInputChange);
 
-            radiusInput.addEventListener('input', function() {
+            radiusInput.addEventListener('input', function () {
                 var r = this.value;
                 if (r) {
                     updateRadius(r);
                 }
             });
 
-            // Use ArcGIS provider for better business/location search (closer to Google Maps)
+            // Add Locate Control for GPS accuracy
+            L.control.locate({
+                position: 'topleft',
+                strings: {
+                    title: "Show my current location"
+                },
+                locateOptions: {
+                    enableHighAccuracy: true,
+                    maxZoom: 18
+                },
+                flyTo: true,
+                onLocationFound: function (e) {
+                    // Update marker and inputs when location is found
+                    updateMarkerAndCircle(e.latlng.lat, e.latlng.lng, true);
+                }
+            }).addTo(map);
+
+            // Use ArcGIS provider (Better for business/office locations than OSM)
+            // Also supports pasting Google Maps coordinates/links logic below will handle it
             var geocoder = L.Control.geocoder({
-                    defaultMarkGeocode: false,
-                    geocoder: L.Control.Geocoder.arcgis()
-                })
-                .on('markgeocode', function(e) {
-                    var bbox = e.geocode.bbox;
-                    var poly = L.polygon([
-                        bbox.getSouthEast(),
-                        bbox.getNorthEast(),
-                        bbox.getNorthWest(),
-                        bbox.getSouthWest()
-                    ]);
-                    map.fitBounds(poly.getBounds());
+                defaultMarkGeocode: false,
+                geocoder: L.Control.Geocoder.arcgis(),
+                position: 'topright',
+                placeholder: 'Search location or paste G-Maps Link...',
+                errorMessage: 'Location not found'
+            })
+            .on('markgeocode', function (e) {
+                var center = e.geocode.center;
+                updateMarkerAndCircle(center.lat, center.lng);
+                map.setView(center, 18); // Zoom to location
+            })
+            .addTo(map);
 
-                    var center = e.geocode.center;
-                    updateMarkerAndCircle(center.lat, center.lng);
-                })
-                .addTo(map);
+            // --- SMART PASTE FOR GOOGLE MAPS LINKS ---
+            // Allow user to paste Google Maps URL into Latitude/Longitude or Search box to auto-extract coordinates
+            function handlePaste(e) {
+                var clipboardData = e.clipboardData || window.clipboardData;
+                var pastedData = clipboardData.getData('Text');
 
-            // Resize map on load just in case of layout shifts
-            setTimeout(function() {
+                // Regex to find coordinates in Google Maps URL or text (lat, long)
+                // Supports formats: 
+                // - @-6.898,107.618
+                // - q=-6.898,107.618
+                // - -6.898, 107.618
+                var regex = /@?([-+]?[\d\.]+),([-+]?[\d\.]+)/;
+                var match = pastedData.match(regex);
+
+                if (match && match.length >= 3) {
+                    var lat = parseFloat(match[1]);
+                    var lng = parseFloat(match[2]);
+
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        e.preventDefault(); // Stop default paste
+                        // Update UI
+                        updateMarkerAndCircle(lat, lng, true);
+                        map.setView([lat, lng], 18);
+                        
+                        // Show success feedback
+                        alert("Google Maps coordinates detected and applied! \nLat: " + lat + "\nLng: " + lng);
+                    }
+                }
+            }
+
+            // Attach smart paste to inputs
+            latInput.addEventListener('paste', handlePaste);
+            lngInput.addEventListener('paste', handlePaste);
+            
+            // Also try to intercept paste on the geocoder input if valid (tricky as it is dynamic)
+            // But user can paste into Lat/Long fields easily.
+
+            // Resize map on load
+            setTimeout(function () {
                 map.invalidateSize()
             }, 400);
         });

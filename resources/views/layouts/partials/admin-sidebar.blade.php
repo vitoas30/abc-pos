@@ -242,6 +242,19 @@
                             <span class="menu-title">Lembur</span>
                         </a>
                     </div>
+                    <div class="menu-item">
+                        <a class="menu-link {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}"
+                            href="{{ route('admin.payroll.index') }}">
+                            <span class="menu-icon">
+                                <i class="ki-duotone ki-dollar fs-2">
+                                    <span class="path1"></span>
+                                    <span class="path2"></span>
+                                    <span class="path3"></span>
+                                </i>
+                            </span>
+                            <span class="menu-title">Payroll</span>
+                        </a>
+                    </div>
                     <div data-kt-menu-trigger="click"
                         class="menu-item menu-accordion {{ request()->routeIs('admin.inventory.*') || request()->routeIs('admin.items.*') ? 'here show' : '' }}">
                         <span class="menu-link">

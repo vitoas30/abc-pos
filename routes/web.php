@@ -111,8 +111,36 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
     Route::prefix('overtime')->name('overtime.')->group(function () {
         Route::get('/', [App\Http\Controllers\User\OvertimeController::class, 'index'])->name('index');
         Route::post('/', [App\Http\Controllers\User\OvertimeController::class, 'store'])->name('store');
+        Route::put('/{id}', [App\Http\Controllers\User\OvertimeController::class, 'update'])->name('update');
         Route::delete('/{id}', [App\Http\Controllers\User\OvertimeController::class, 'destroy'])->name('destroy');
     });
+
+    // Payroll (User Access)
+    Route::prefix('payroll')->name('payroll.')->group(function () {
+        Route::get('/', [App\Http\Controllers\User\PayrollController::class, 'index'])->name('index');
+        Route::get('/create', [App\Http\Controllers\User\PayrollController::class, 'create'])->name('create');
+        Route::post('/store', [App\Http\Controllers\User\PayrollController::class, 'store'])->name('store');
+        Route::delete('/destroy-month', [App\Http\Controllers\User\PayrollController::class, 'destroyMonth'])->name('destroyMonth');
+        Route::get('/{payroll}', [App\Http\Controllers\User\PayrollController::class, 'show'])->name('show');
+        Route::post('/{payroll}/send-email', [App\Http\Controllers\User\PayrollController::class, 'sendEmail'])->name('sendEmail');
+        Route::delete('/{payroll}', [App\Http\Controllers\User\PayrollController::class, 'destroy'])->name('destroy');
+    });
+
+    // Attendance Settings (User Access)
+    Route::get('/attendance-settings', [App\Http\Controllers\User\AttendanceSettingController::class, 'index'])->name('attendance.settings.index');
+    Route::post('/attendance-settings', [App\Http\Controllers\User\AttendanceSettingController::class, 'update'])->name('attendance.settings.update');
+
+    // Tickets
+    Route::prefix('tickets')->name('tickets.')->group(function () {
+        Route::get('/', [App\Http\Controllers\User\TicketController::class, 'index'])->name('index');
+        Route::get('/create', [App\Http\Controllers\User\TicketController::class, 'create'])->name('create');
+        Route::post('/', [App\Http\Controllers\User\TicketController::class, 'store'])->name('store');
+        Route::get('/{id}', [App\Http\Controllers\User\TicketController::class, 'show'])->name('show');
+        Route::post('/{id}/approve-task', [App\Http\Controllers\User\TicketController::class, 'approveTask'])->name('approve-task');
+        Route::delete('/{id}', [App\Http\Controllers\User\TicketController::class, 'destroy'])->name('destroy');
+    });
+
+
 });
 
 // Admin Routes
@@ -191,9 +219,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/{id}', [App\Http\Controllers\Admin\EmployeeTypeController::class, 'destroy'])->name('destroy');
     });
 
-    // Attendance Settings
-    Route::get('/attendance-settings', [App\Http\Controllers\Admin\AttendanceSettingController::class, 'index'])->name('attendance.settings.index');
-    Route::post('/attendance-settings', [App\Http\Controllers\Admin\AttendanceSettingController::class, 'update'])->name('attendance.settings.update');
 
     // Project
     Route::prefix('projects')->name('projects.')->group(function () {
@@ -265,9 +290,30 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::prefix('overtime')->name('overtime.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\OvertimeController::class, 'index'])->name('index');
         Route::post('/', [App\Http\Controllers\Admin\OvertimeController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [App\Http\Controllers\Admin\OvertimeController::class, 'edit'])->name('edit');
         Route::put('/{id}', [App\Http\Controllers\Admin\OvertimeController::class, 'update'])->name('update');
         Route::delete('/{id}', [App\Http\Controllers\Admin\OvertimeController::class, 'destroy'])->name('destroy');
     });
+
+    // Attendance Settings
+    Route::get('/attendance-settings', [App\Http\Controllers\Admin\AttendanceSettingController::class, 'index'])->name('attendance.settings.index');
+    Route::post('/attendance-settings', [App\Http\Controllers\Admin\AttendanceSettingController::class, 'update'])->name('attendance.settings.update');
+
+    // Payroll
+    Route::prefix('payroll')->name('payroll.')->group(function () {
+        Route::get('/', [App\Http\Controllers\PayrollController::class, 'index'])->name('index');
+        Route::get('/create', [App\Http\Controllers\PayrollController::class, 'create'])->name('create');
+        Route::post('/store', [App\Http\Controllers\PayrollController::class, 'store'])->name('store');
+        Route::delete('/destroy-month', [App\Http\Controllers\PayrollController::class, 'destroyMonth'])->name('destroyMonth');
+        Route::get('/{payroll}', [App\Http\Controllers\PayrollController::class, 'show'])->name('show');
+        Route::post('/{payroll}/send-email', [App\Http\Controllers\PayrollController::class, 'sendEmail'])->name('sendEmail');
+        Route::delete('/{payroll}', [App\Http\Controllers\PayrollController::class, 'destroy'])->name('destroy');
+    });
+
+
 });
+
+// Routes accessible by users with specific permissions (Payroll, Attendance Settings)
+
 
 require __DIR__ . '/auth.php';

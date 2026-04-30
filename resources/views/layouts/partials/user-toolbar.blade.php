@@ -9,8 +9,14 @@
                     Project
                 @elseif (request()->routeIs('user.profile.*'))
                     My Profile
+                @elseif (request()->routeIs('user.tickets.*'))
+                    Support Ticket
+                @elseif (request()->routeIs('user.attendance.settings.*'))
+                    Attendance Setting
                 @elseif (request()->routeIs('user.attendance.*'))
                     Absensi
+                @elseif (request()->routeIs('user.payroll.*'))
+                    Payroll
                 @else
                     Dashboard
                 @endif
@@ -36,8 +42,14 @@
                         Project
                     @elseif (request()->routeIs('user.profile.*'))
                         My Profile
+                    @elseif (request()->routeIs('user.attendance.settings.*'))
+                        Attendance Setting
                     @elseif (request()->routeIs('user.attendance.*'))
                         Absensi
+                    @elseif (request()->routeIs('user.payroll.*'))
+                        Payroll
+                    @elseif (request()->routeIs('user.tickets.*'))
+                        Support Ticket
                     @else
                         Dashboards
                     @endif

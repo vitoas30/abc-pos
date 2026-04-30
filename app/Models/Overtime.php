@@ -16,6 +16,8 @@ class Overtime extends Model
         'reason',
         'status',
         'admin_notes',
+        'amount',
+        'approved_at',
     ];
 
     public function user()

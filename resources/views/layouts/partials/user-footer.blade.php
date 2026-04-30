@@ -1,5 +1,5 @@
 <!--begin::Footer-->
-<div class="footer py-4 d-flex flex-lg-column mt-10" id="kt_footer">
+<div class="footer py-4 d-flex flex-lg-column mt-10 bg-white border-top shadow-sm" id="kt_app_footer">
 	<!--begin::Container-->
 	<div class="container-xxl d-flex flex-column flex-md-row align-items-center justify-content-between">
 		<!--begin::Copyright-->

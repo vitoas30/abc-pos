@@ -100,24 +100,6 @@
                         @endif
                         <!--end::Project Menu-->
 
-                        <!--begin::Inventory Menu-->
-                        @if(Auth::user()->canAccessMenu('Inventaris'))
-                            <div data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
-                                data-kt-menu-placement="bottom-start"
-                                class="menu-item {{ request()->routeIs('user.inventory.*') ? 'here show menu-here-bg' : '' }} menu-lg-down-accordion me-0 me-lg-2">
-                                <a href="{{ route('user.inventory.index') }}" class="menu-link py-3">
-                                    <span class="menu-icon">
-                                        <i class="ki-duotone ki-briefcase fs-2">
-                                            <span class="path1"></span>
-                                            <span class="path2"></span>
-                                        </i>
-                                    </span>
-                                    <span class="menu-title">Inventory</span>
-                                </a>
-                            </div>
-                        @endif
-                        <!--end::Inventory Menu-->
-
                         <!--begin::Attendance Menu-->
                         @if(Auth::user()->canAccessMenu('Absensi'))
                             <div data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
@@ -195,6 +177,23 @@
                         @endif
                         <!--end::Attendance Setting Menu-->
 
+                        <!--begin::Inventory Menu-->
+                        @if(Auth::user()->canAccessMenu('Inventaris'))
+                            <div data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
+                                data-kt-menu-placement="bottom-start"
+                                class="menu-item {{ request()->routeIs('user.inventory.*') ? 'here show menu-here-bg' : '' }} menu-lg-down-accordion me-0 me-lg-2">
+                                <a href="{{ route('user.inventory.index') }}" class="menu-link py-3">
+                                    <span class="menu-icon">
+                                        <i class="ki-duotone ki-briefcase fs-2">
+                                            <span class="path1"></span>
+                                            <span class="path2"></span>
+                                        </i>
+                                    </span>
+                                    <span class="menu-title">Inventory</span>
+                                </a>
+                            </div>
+                        @endif
+                        <!--end::Inventory Menu-->
 
                         <!--begin::Dashboard Menu-->
                         {{-- <div data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
